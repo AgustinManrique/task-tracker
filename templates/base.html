@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TaskTracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * { font-family: 'Inter', sans-serif; }
+      
+      /* F1 Color palette */
+      :root {
+        --f1-red: #ff1801;
+        --f1-red-hover: #dc0000;
+        --f1-black: #15151e;
+        --f1-white: #ffffff;
+        --f1-gray: #38383f;
+      }
+      
+      body.dark-mode {
+        background: #15151e;
+        color: #ffffff;
+      }
+      
+      /* Modern button styles */
+      .btn-primary {
+        background: var(--f1-red);
+        color: var(--f1-white);
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      
+      .btn-primary:hover {
+        background: var(--f1-red-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255,24,1,0.3);
+      }
+      
+      .btn-secondary {
+        background: transparent;
+        color: var(--f1-red);
+        border: 2px solid var(--f1-red);
+        padding: 9px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      
+      .btn-secondary:hover {
+        background: var(--f1-red);
+        color: var(--f1-white);
+        transform: translateY(-1px);
+      }
+      
+      /* Card styles */
+      .task-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s;
+        border: 1px solid #e5e7eb;
+      }
+      
+      .task-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        border-color: var(--f1-red);
+      }
+      
+      body.dark-mode .task-card {
+        background: var(--f1-gray);
+        border-color: #4a4a52;
+      }
+      
+      /* Header */
+      .header {
+        background: linear-gradient(135deg, #15151e 0%, #38383f 100%);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        border-bottom: 2px solid var(--f1-red);
+      }
+      
+      /* Badge styles */
+      .badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+      }
+      
+      .badge-todo { background: #fef3c7; color: #92400e; }
+      .badge-progress { background: #dbeafe; color: #1e40af; }
+      .badge-done { background: #d1fae5; color: #065f46; }
+      
+      body.dark-mode .badge-todo { background: #78350f; color: #fef3c7; }
+      body.dark-mode .badge-progress { background: #1e3a8a; color: #dbeafe; }
+      body.dark-mode .badge-done { background: #064e3b; color: #d1fae5; }
+      
+      /* Dark mode toggle */
+      #dark-toggle {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      
+      #dark-toggle:hover {
+        background: rgba(255,255,255,0.2);
+      }
+      
+      /* Mobile menu */
+      .mobile-menu {
+        background: var(--f1-black);
+        border-top: 1px solid var(--f1-red);
+      }
+      
+      /* Form inputs */
+      input, textarea, select {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 12px;
+        width: 100%;
+        transition: all 0.2s;
+      }
+      
+      input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: var(--f1-red);
+        box-shadow: 0 0 0 3px rgba(255,24,1,0.1);
+      }
+      
+      body.dark-mode input,
+      body.dark-mode textarea,
+      body.dark-mode select {
+        background: var(--f1-gray);
+        border-color: #4a4a52;
+        color: white;
+      }
+      
+      body.dark-mode label {
+        color: var(--f1-red);
+      }
+      
+      /* Animations */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .fade-in {
+        animation: fadeIn 0.3s ease-out;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="max-w-6xl mx-auto px-4 py-4">
+        <div class="flex items-center justify-between">
+          <!-- Logo -->
+          <a href="/" class="flex items-center gap-3">
+            <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="24" height="24" rx="4" fill="#ff1801"/>
+              <path d="M8 8h8M8 12h8M8 16h4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="text-xl font-bold text-white">TaskTracker</span>
+          </a>
+
+          <!-- Desktop Nav -->
+          <nav class="hidden md:flex items-center gap-3">
+            <a href="/" class="btn-secondary">Home</a>
+            <a href="{% url 'work_units_list' %}" class="btn-secondary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke-width="2"/>
+                <circle cx="9" cy="7" r="4" stroke-width="2"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-width="2"/>
+              </svg>
+              Teams
+            </a>
+            <a href="{% url 'create_project' %}" class="btn-secondary">New Project</a>
+            <a href="{% url 'create_task' %}" class="btn-primary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              New Task
+            </a>
+          </nav>
+
+          <!-- User & Dark Mode -->
+          <div class="flex items-center gap-3">
+            <button id="dark-toggle" title="Toggle dark mode">
+              <svg id="dark-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke-width="2"/>
+              </svg>
+            </button>
+            
+            {% if user.is_authenticated %}
+              <span class="hidden sm:inline text-white text-sm">{{ user.username }}</span>
+              <a href="{% url 'logout' %}" class="btn-secondary">Logout</a>
+            {% else %}
+              <a href="{% url 'login' %}" class="btn-primary">Login</a>
+            {% endif %}
+
+            <!-- Mobile menu button -->
+            <button id="mobile-menu-btn" class="md:hidden text-white">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 6h16M4 12h16M4 18h16" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4 mobile-menu rounded-lg p-4">
+          <div class="flex flex-col gap-2">
+            <a href="/" class="btn-secondary w-full justify-center">Home</a>
+            <a href="{% url 'work_units_list' %}" class="btn-secondary w-full justify-center">Teams</a>
+            <a href="{% url 'create_project' %}" class="btn-secondary w-full justify-center">New Project</a>
+            <a href="{% url 'create_task' %}" class="btn-primary w-full justify-center">New Task</a>
+            <a href="/admin/" class="btn-secondary w-full justify-center">Admin</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="max-w-6xl mx-auto px-4 mt-4">
+        {% for message in messages %}
+          <div class="px-4 py-3 rounded-lg mb-2 {% if 'error' in message.tags %}bg-red-100 text-red-800{% elif 'warning' in message.tags %}bg-yellow-100 text-yellow-800{% else %}bg-green-100 text-green-800{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-sm text-gray-500">
+      <p>Built with Django • Tailwind</p>
+    </footer>
+
+    <script>
+      // Mobile menu toggle
+      document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+      });
+
+      // Dark mode toggle
+      const darkToggle = document.getElementById('dark-toggle');
+      const darkIcon = document.getElementById('dark-icon');
+      const body = document.body;
+
+      function setDarkMode(isDark) {
+        if (isDark) {
+          body.classList.add('dark-mode');
+          darkIcon.innerHTML = '<path d="M12 3v1m0 16v1m9-9h1M2 12H1m15.364-6.364l.707.707M6.343 17.657l-.707.707M17.657 17.657l.707-.707M6.343 6.343l-.707-.707" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+          localStorage.setItem('darkMode', 'true');
+        } else {
+          body.classList.remove('dark-mode');
+          darkIcon.innerHTML = '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="2"/>';
+          localStorage.setItem('darkMode', 'false');
+        }
+      }
+
+      // Load saved preference
+      const savedMode = localStorage.getItem('darkMode');
+      if (savedMode === 'true') {
+        setDarkMode(true);
+      }
+
+      darkToggle.addEventListener('click', function() {
+        const isDark = body.classList.contains('dark-mode');
+        setDarkMode(!isDark);
+      });
+
+      // CSRF token helper
+      function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+      }
+
+      const _fetch = window.fetch;
+      window.fetch = function(input, init={}) {
+        init.headers = init.headers || {};
+        const method = (init.method || 'GET').toUpperCase();
+        if (['POST','PUT','PATCH','DELETE'].includes(method)) {
+          const csrftoken = getCookie('csrftoken');
+          if (csrftoken) init.headers['X-CSRFToken'] = csrftoken;
+        }
+        return _fetch(input, init);
+      };
+    </script>
+  </body>
+</html>
